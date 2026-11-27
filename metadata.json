@@ -1,0 +1,6 @@
+{
+  "name": "VayuCare — Urban Air Quality & Winter Smog Assistant",
+  "description": "GenAI-powered urban air quality dashboard and household smog navigator providing real-time AQI telemetry, low-emission daily routines, indoor air hacks, and quantified impact modeling.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
