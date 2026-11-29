@@ -32,6 +32,18 @@ export class GeminiConfigError extends Error {
   }
 }
 
+function extractErrorStatus(error: unknown): number | undefined {
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'status' in error &&
+    typeof error.status === 'number'
+  ) {
+    return error.status;
+  }
+  return undefined;
+}
+
 async function withRetry<T>(operation: () => Promise<T>, maxRetries = 2): Promise<T> {
   let lastError: unknown;
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
@@ -39,7 +51,7 @@ async function withRetry<T>(operation: () => Promise<T>, maxRetries = 2): Promis
       return await operation();
     } catch (error) {
       lastError = error;
-      const status = (error as { status?: number })?.status;
+      const status = extractErrorStatus(error);
       if (status && status >= 400 && status < 500 && status !== 429) {
         throw error;
       }

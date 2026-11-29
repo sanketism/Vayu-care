@@ -104,10 +104,10 @@ export const LocationToolbar: React.FC<LocationToolbarProps> = ({
               aria-activedescendant={activeDescendantId}
               aria-autocomplete="list"
               role="combobox"
-              className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-slate-50 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-500 transition-colors focus:border-teal-700 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700/20"
+              className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-slate-50 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-600 transition-colors focus:border-teal-700 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700/20"
             />
             {isSearching && (
-              <span className="absolute right-3 text-xs text-slate-500">
+              <span className="absolute right-3 text-xs text-slate-600">
                 Searching…
               </span>
             )}
@@ -120,43 +120,40 @@ export const LocationToolbar: React.FC<LocationToolbarProps> = ({
           )}
 
           {isOpen && (
-            <ul
+            <div
               id={listboxId}
               role="listbox"
               aria-label="Matching cities"
               className="absolute z-40 mt-1.5 max-h-64 w-full overflow-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
             >
               {results.length === 0 ? (
-                <li className="px-3.5 py-2.5 text-sm text-slate-500">
+                <p className="px-3.5 py-2.5 text-sm text-slate-600">
                   No matching cities found.
-                </li>
+                </p>
               ) : (
                 results.map((loc, idx) => (
-                  <li
+                  <button
                     key={loc.id}
                     id={`${listboxId}-option-${idx}`}
                     role="option"
                     aria-selected={idx === highlightedIndex}
+                    type="button"
+                    onClick={() => chooseLocation(loc)}
+                    className={`flex w-full items-center justify-between px-3.5 py-2.5 text-left text-sm transition-colors ${
+                      idx === highlightedIndex
+                        ? 'bg-teal-50 text-teal-900'
+                        : 'text-slate-800 hover:bg-slate-50'
+                    }`}
                   >
-                    <button
-                      type="button"
-                      onClick={() => chooseLocation(loc)}
-                      className={`flex w-full items-center justify-between px-3.5 py-2.5 text-left text-sm transition-colors ${
-                        idx === highlightedIndex
-                          ? 'bg-teal-50 text-teal-900'
-                          : 'text-slate-800 hover:bg-slate-50'
-                      }`}
-                    >
-                      <span className="font-medium">
-                        {loc.name}
-                        {loc.admin1 ? `, ${loc.admin1}` : ''}
-                      </span>
-                      <span className="text-xs text-slate-500">{loc.country}</span>
-                    </button>
-                  </li>
+                    <span className="font-medium">
+                      {loc.name}
+                      {loc.admin1 ? `, ${loc.admin1}` : ''}
+                    </span>
+                    <span className="text-xs text-slate-600">{loc.country}</span>
+                  </button>
                 ))
               )}
-            </ul>
+            </div>
           )}
         </div>
 

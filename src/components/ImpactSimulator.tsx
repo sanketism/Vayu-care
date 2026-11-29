@@ -53,22 +53,24 @@ export const ImpactSimulator: React.FC<ImpactSimulatorProps> = ({
         <div className="space-y-3 lg:col-span-7">
           {IMPACT_ACTIONS.map((action) => {
             const checked = selectedIds.includes(action.id);
+            const checkboxId = `impact-action-${action.id}`;
             return (
-              <label
+              <div
                 key={action.id}
-                className={`flex cursor-pointer items-start gap-3.5 rounded-lg border p-4 transition-colors ${
+                className={`flex items-start gap-3.5 rounded-lg border p-4 transition-colors ${
                   checked
                     ? 'border-teal-700 bg-teal-50/40'
                     : 'border-slate-200 bg-white hover:bg-slate-50'
                 }`}
               >
                 <input
+                  id={checkboxId}
                   type="checkbox"
                   checked={checked}
                   onChange={() => toggleAction(action.id)}
-                  className="mt-1 h-4 w-4 rounded border-slate-300 accent-teal-700"
+                  className="mt-1 h-4 w-4 cursor-pointer rounded border-slate-300 accent-teal-700"
                 />
-                <div className="flex-1">
+                <label htmlFor={checkboxId} className="flex-1 cursor-pointer">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-slate-900">
                       {action.title}
@@ -85,8 +87,8 @@ export const ImpactSimulator: React.FC<ImpactSimulatorProps> = ({
                     <span className="font-semibold">Direct impact:</span>{' '}
                     {action.directImpactReason}
                   </p>
-                </div>
-              </label>
+                </label>
+              </div>
             );
           })}
         </div>
@@ -99,13 +101,13 @@ export const ImpactSimulator: React.FC<ImpactSimulatorProps> = ({
 
             <div className="mt-4 grid grid-cols-2 gap-4">
               <div className="rounded-lg border border-slate-200 bg-white p-4">
-                <span className="text-xs text-slate-500">Exposure Reduction</span>
+                <span className="text-xs text-slate-600">Exposure Reduction</span>
                 <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-teal-800">
                   -{result.totalExposureReductionPct}%
                 </p>
               </div>
               <div className="rounded-lg border border-slate-200 bg-white p-4">
-                <span className="text-xs text-slate-500">CO2e Avoided / Month</span>
+                <span className="text-xs text-slate-600">CO2e Avoided / Month</span>
                 <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-slate-900">
                   {result.monthlyCo2AvoidedKg} kg
                 </p>
@@ -120,7 +122,7 @@ export const ImpactSimulator: React.FC<ImpactSimulatorProps> = ({
                     {result.ambientPm25} µg/m³
                   </span>
                 </div>
-                <div className="mt-1.5 h-3 w-full overflow-hidden rounded-full bg-slate-200">
+                <div aria-hidden="true" className="mt-1.5 h-3 w-full overflow-hidden rounded-full bg-slate-200">
                   <div
                     className="h-full rounded-full bg-rose-600 transition-all duration-200"
                     style={{ width: `${Math.min(100, (result.ambientPm25 / maxBar) * 100)}%` }}
@@ -135,7 +137,7 @@ export const ImpactSimulator: React.FC<ImpactSimulatorProps> = ({
                     {result.baselineIndoorPm25} µg/m³
                   </span>
                 </div>
-                <div className="mt-1.5 h-3 w-full overflow-hidden rounded-full bg-slate-200">
+                <div aria-hidden="true" className="mt-1.5 h-3 w-full overflow-hidden rounded-full bg-slate-200">
                   <div
                     className="h-full rounded-full bg-amber-500 transition-all duration-200"
                     style={{
@@ -154,7 +156,7 @@ export const ImpactSimulator: React.FC<ImpactSimulatorProps> = ({
                     {result.projectedIndoorPm25} µg/m³
                   </span>
                 </div>
-                <div className="mt-1.5 h-3 w-full overflow-hidden rounded-full bg-slate-200">
+                <div aria-hidden="true" className="mt-1.5 h-3 w-full overflow-hidden rounded-full bg-slate-200">
                   <div
                     className="h-full rounded-full bg-teal-700 transition-all duration-200"
                     style={{

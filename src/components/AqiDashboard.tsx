@@ -6,13 +6,18 @@ import {
   Thermometer,
   Wind,
 } from 'lucide-react';
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { classifyUsAqi, computeWhoRatio } from '../domain/airQuality';
 import type { AirQualitySnapshot } from '../types/airQuality';
 import { AirAlertControl } from './AirAlertControl';
 import { HourlyForecastChart } from './HourlyForecastChart';
 import { PollutantTable } from './PollutantTable';
-import { SevenDayTrendChart } from './SevenDayTrendChart';
+
+const LazySevenDayTrendChart = lazy(() =>
+  import('./SevenDayTrendChart').then((mod) => ({
+    default: mod.SevenDayTrendChart,
+  }))
+);
 
 interface AqiDashboardProps {
   snapshot: AirQualitySnapshot | null;
@@ -79,7 +84,7 @@ export const AqiDashboard: React.FC<AqiDashboardProps> = ({
     <section id="overview" aria-labelledby="overview-heading" className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-medium text-slate-500">
+          <p className="text-xs font-medium text-slate-600">
             {location.name}
             {location.admin1 ? `, ${location.admin1}` : ''} · {location.country} ·{' '}
             <span className="font-mono tabular-nums">
@@ -94,7 +99,7 @@ export const AqiDashboard: React.FC<AqiDashboardProps> = ({
           </h1>
         </div>
 
-        <p className="text-xs text-slate-500 font-mono tabular-nums">
+        <p className="text-xs text-slate-600 font-mono tabular-nums">
           Updated {new Date(snapshot.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · {snapshot.source}
         </p>
       </div>
@@ -113,14 +118,14 @@ export const AqiDashboard: React.FC<AqiDashboardProps> = ({
         >
           <div className="flex items-start justify-between gap-4">
             <div>
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-slate-600">
                 Current US Air Quality Index
               </span>
               <div className="mt-2 flex items-baseline gap-3">
                 <span className="font-mono text-5xl font-semibold tracking-tight tabular-nums text-slate-900">
                   {current.usAqi}
                 </span>
-                <span className="text-xs font-mono tabular-nums text-slate-500">
+                <span className="text-xs font-mono tabular-nums text-slate-600">
                   EU AQI {current.europeanAqi}
                 </span>
               </div>
@@ -144,7 +149,7 @@ export const AqiDashboard: React.FC<AqiDashboardProps> = ({
 
           <div className="mt-5 grid grid-cols-3 gap-4 border-t border-slate-200 pt-4 text-xs">
             <div>
-              <span className="flex items-center gap-1 text-slate-500">
+              <span className="flex items-center gap-1 text-slate-600">
                 <Thermometer aria-hidden="true" className="h-3.5 w-3.5" />
                 Temp
               </span>
@@ -153,7 +158,7 @@ export const AqiDashboard: React.FC<AqiDashboardProps> = ({
               </span>
             </div>
             <div>
-              <span className="flex items-center gap-1 text-slate-500">
+              <span className="flex items-center gap-1 text-slate-600">
                 <Wind aria-hidden="true" className="h-3.5 w-3.5" />
                 Wind
               </span>
@@ -162,7 +167,7 @@ export const AqiDashboard: React.FC<AqiDashboardProps> = ({
               </span>
             </div>
             <div>
-              <span className="flex items-center gap-1 text-slate-500">
+              <span className="flex items-center gap-1 text-slate-600">
                 <Droplets aria-hidden="true" className="h-3.5 w-3.5" />
                 Humidity
               </span>
@@ -223,7 +228,7 @@ export const AqiDashboard: React.FC<AqiDashboardProps> = ({
           <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 sm:col-span-2">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <span className="text-xs font-medium text-slate-500">
+                <span className="text-xs font-medium text-slate-600">
                   PM2.5 vs. WHO 24h Safe Guideline (15 µg/m³)
                 </span>
                 <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-slate-900">
@@ -231,7 +236,7 @@ export const AqiDashboard: React.FC<AqiDashboardProps> = ({
                 </p>
               </div>
               <div className="text-left sm:text-right">
-                <span className="text-xs font-medium text-slate-500">
+                <span className="text-xs font-medium text-slate-600">
                   Winter Thermal Inversion Risk
                 </span>
                 <p className="mt-1 text-sm font-medium text-slate-900">
@@ -247,10 +252,19 @@ export const AqiDashboard: React.FC<AqiDashboardProps> = ({
 
       <HourlyForecastChart hourly={snapshot.hourly} cityName={location.name} />
 
-      <SevenDayTrendChart
-        dailyHistory={snapshot.dailyHistory ?? []}
-        cityName={location.name}
-      />
+      <Suspense
+        fallback={
+          <div
+            aria-hidden="true"
+            className="h-[372px] animate-pulse rounded-xl border border-slate-200 bg-white"
+          />
+        }
+      >
+        <LazySevenDayTrendChart
+          dailyHistory={snapshot.dailyHistory ?? []}
+          cityName={location.name}
+        />
+      </Suspense>
 
       <PollutantTable current={current} />
     </section>

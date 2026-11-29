@@ -62,19 +62,22 @@ export const PollutantTable: React.FC<PollutantTableProps> = ({ current }) => {
   return (
     <div className="rounded-xl border border-slate-200 bg-white">
       <div className="border-b border-slate-200 px-6 py-4">
-        <h3 className="font-display text-base font-semibold text-slate-900">
+        <h2 className="font-display text-base font-semibold text-slate-900">
           Live Pollutant Breakdown &amp; Health Mechanisms
-        </h3>
+        </h2>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
+          <caption className="sr-only">
+            Live pollutant concentrations compared against WHO 24-hour safe benchmarks
+          </caption>
           <thead className="border-b border-slate-200 bg-slate-50 text-xs text-slate-600">
             <tr>
-              <th className="px-6 py-3 font-medium">Pollutant</th>
-              <th className="px-6 py-3 font-medium text-right">Current Reading</th>
-              <th className="px-6 py-3 font-medium text-right">WHO 24h Benchmark</th>
-              <th className="px-6 py-3 font-medium text-right">Ratio</th>
-              <th className="px-6 py-3 font-medium">Primary Household Impact</th>
+              <th scope="col" className="px-6 py-3 font-medium">Pollutant</th>
+              <th scope="col" className="px-6 py-3 font-medium text-right">Current Reading</th>
+              <th scope="col" className="px-6 py-3 font-medium text-right">WHO 24h Benchmark</th>
+              <th scope="col" className="px-6 py-3 font-medium text-right">Ratio</th>
+              <th scope="col" className="px-6 py-3 font-medium">Primary Household Impact</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 text-slate-700">

@@ -21,104 +21,86 @@ function getStorage(): Storage | null {
   return null;
 }
 
-export function locationStorageKey(loc: Pick<LocationOption, 'latitude' | 'longitude'>): string {
-  return `${loc.latitude.toFixed(2)}_${loc.longitude.toFixed(2)}`;
-}
-
-export function saveCachedSnapshot(snapshot: AirQualitySnapshot): void {
+function writeStorageJson<T>(key: string, value: T): void {
   const storage = getStorage();
   if (!storage) return;
   try {
-    const key = `${SNAPSHOT_PREFIX}${locationStorageKey(snapshot.location)}`;
-    storage.setItem(key, JSON.stringify(snapshot));
-    storage.setItem(LAST_LOCATION_KEY, JSON.stringify(snapshot.location));
+    storage.setItem(key, JSON.stringify(value));
   } catch {
     // Ignore storage quota errors cleanly
   }
 }
 
+function readStorageJson<T>(key: string): T | null {
+  const storage = getStorage();
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(key);
+    if (!raw) return null;
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+}
+
+/** Computes a stable coordinate key used to cache location telemetry and plans offline. */
+export function locationStorageKey(
+  loc: Pick<LocationOption, 'latitude' | 'longitude'>
+): string {
+  return `${loc.latitude.toFixed(2)}_${loc.longitude.toFixed(2)}`;
+}
+
+/** Saves a location's air quality snapshot and updates the last selected city offline. */
+export function saveCachedSnapshot(snapshot: AirQualitySnapshot): void {
+  writeStorageJson(
+    `${SNAPSHOT_PREFIX}${locationStorageKey(snapshot.location)}`,
+    snapshot
+  );
+  writeStorageJson(LAST_LOCATION_KEY, snapshot.location);
+}
+
+/** Loads the cached air quality snapshot for a given coordinate pair. */
 export function loadCachedSnapshot(
   loc: Pick<LocationOption, 'latitude' | 'longitude'>
 ): AirQualitySnapshot | null {
-  const storage = getStorage();
-  if (!storage) return null;
-  try {
-    const raw = storage.getItem(`${SNAPSHOT_PREFIX}${locationStorageKey(loc)}`);
-    if (!raw) return null;
-    return JSON.parse(raw) as AirQualitySnapshot;
-  } catch {
-    return null;
-  }
+  return readStorageJson<AirQualitySnapshot>(
+    `${SNAPSHOT_PREFIX}${locationStorageKey(loc)}`
+  );
 }
 
+/** Saves the user's most recently selected monitoring city. */
 export function saveLastLocation(loc: LocationOption): void {
-  const storage = getStorage();
-  if (!storage) return;
-  try {
-    storage.setItem(LAST_LOCATION_KEY, JSON.stringify(loc));
-  } catch {
-    // Ignore storage quota errors
-  }
+  writeStorageJson(LAST_LOCATION_KEY, loc);
 }
 
+/** Loads the user's most recently selected monitoring city. */
 export function loadLastLocation(): LocationOption | null {
-  const storage = getStorage();
-  if (!storage) return null;
-  try {
-    const raw = storage.getItem(LAST_LOCATION_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as LocationOption;
-  } catch {
-    return null;
-  }
+  return readStorageJson<LocationOption>(LAST_LOCATION_KEY);
 }
 
+/** Saves the household context profile to local storage. */
 export function saveCachedProfile(profile: HouseholdProfile): void {
-  const storage = getStorage();
-  if (!storage) return;
-  try {
-    storage.setItem(PROFILE_KEY, JSON.stringify(profile));
-  } catch {
-    // Ignore storage quota errors
-  }
+  writeStorageJson(PROFILE_KEY, profile);
 }
 
+/** Loads the persisted household context profile if present. */
 export function loadCachedProfile(): HouseholdProfile | null {
-  const storage = getStorage();
-  if (!storage) return null;
-  try {
-    const raw = storage.getItem(PROFILE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as HouseholdProfile;
-  } catch {
-    return null;
-  }
+  return readStorageJson<HouseholdProfile>(PROFILE_KEY);
 }
 
+/** Caches a generated AI action plan for offline access per location. */
 export function saveCachedActionPlan(
   loc: Pick<LocationOption, 'latitude' | 'longitude'>,
   plan: TailoredActionPlan
 ): void {
-  const storage = getStorage();
-  if (!storage) return;
-  try {
-    const key = `${PLAN_PREFIX}${locationStorageKey(loc)}`;
-    storage.setItem(key, JSON.stringify(plan));
-  } catch {
-    // Ignore storage quota errors
-  }
+  writeStorageJson(`${PLAN_PREFIX}${locationStorageKey(loc)}`, plan);
 }
 
+/** Loads a previously generated AI action plan for a given location. */
 export function loadCachedActionPlan(
   loc: Pick<LocationOption, 'latitude' | 'longitude'>
 ): TailoredActionPlan | null {
-  const storage = getStorage();
-  if (!storage) return null;
-  try {
-    const raw = storage.getItem(`${PLAN_PREFIX}${locationStorageKey(loc)}`);
-    if (!raw) return null;
-    return JSON.parse(raw) as TailoredActionPlan;
-  } catch {
-    return null;
-  }
+  return readStorageJson<TailoredActionPlan>(
+    `${PLAN_PREFIX}${locationStorageKey(loc)}`
+  );
 }

@@ -281,9 +281,32 @@ describe('Service Worker Notifications, 7-Day Trend & Social Sharing', () => {
           riskSummary: 'Severe winter smog.',
           maskGuidance: 'Wear N95',
           ventilationDirective: 'Ventilate 2–4 PM',
-          dailyRoutine: [],
-          indoorHacks: [],
-          sustainableAlternatives: [],
+          dailyRoutine: [
+            {
+              timeWindow: '2:00 PM - 4:00 PM',
+              activity: 'Ventilation',
+              recommendation: 'Open windows briefly during thermal mixing.',
+              directImpact: 'Flushes indoor CO2 with minimal PM2.5 spike.',
+              priority: 'essential',
+            },
+          ],
+          indoorHacks: [
+            {
+              title: 'DIY Corsi-Rosenthal Filter Box',
+              howTo: 'Attach MERV-13 filters to a 20-inch box fan.',
+              costTier: 'low_cost',
+              estimatedPm25DropPct: 48,
+              directImpact: 'Captures fine winter soot indoors.',
+            },
+          ],
+          sustainableAlternatives: [
+            {
+              currentHabit: 'Solo car commute',
+              lowEmissionSwap: 'Metro transit',
+              directImpact: 'Avoids 2.8 kg CO2e/day.',
+              communityBenefit: 'Reduces neighborhood NO2.',
+            },
+          ],
           impactExplanation: 'Reduces PM2.5 dose.',
           generatedAt: '2026-11-27T08:00:00Z',
         },
@@ -293,5 +316,7 @@ describe('Service Worker Notifications, 7-Day Trend & Social Sharing', () => {
       })
     );
     expect(planHtml).toContain('Share Routine');
+    expect(planHtml).toContain('DIY Corsi-Rosenthal Filter Box');
+    expect(planHtml).toContain('Metro transit');
   });
 });

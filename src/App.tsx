@@ -100,7 +100,7 @@ export default function App() {
       </main>
 
       <footer className="mt-12 border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[1320px] flex-col gap-2 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[1320px] flex-col gap-2 px-4 py-6 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>
             VayuCare Urban Air Quality Assistant · Built for families &amp; communities navigating winter smog.
           </p>

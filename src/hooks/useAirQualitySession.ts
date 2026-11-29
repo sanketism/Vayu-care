@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { buildTelemetryPayload, PRESET_CITIES } from '../domain/airQuality';
 import type {
   AirQualitySnapshot,
@@ -26,6 +26,28 @@ const DEFAULT_PROFILE: HouseholdProfile = {
   outdoorMinutesPerDay: 60,
 };
 
+async function fetchLiveSnapshot(
+  target: LocationOption,
+  signal?: AbortSignal
+): Promise<AirQualitySnapshot> {
+  const params = new URLSearchParams({
+    lat: String(target.latitude),
+    lon: String(target.longitude),
+    name: target.name,
+    country: target.country,
+  });
+  if (target.admin1) params.set('admin1', target.admin1);
+  if (target.timezone) params.set('timezone', target.timezone);
+
+  const res = await fetch(`/api/air-quality?${params.toString()}`, { signal });
+  const data = (await res.json()) as AirQualitySnapshot & { error?: string };
+
+  if (!res.ok) {
+    throw new Error(data.error || 'Failed to fetch live air quality readings.');
+  }
+  return data;
+}
+
 /**
  * Manages active location, live/cached air quality telemetry, household profile
  * persistence, and Gemini tailored action plan generation.
@@ -51,60 +73,100 @@ export function useAirQualitySession(isOnline: boolean) {
   const [isGeneratingPlan, setIsGeneratingPlan] = useState(false);
   const [planError, setPlanError] = useState<string | null>(null);
 
-  const loadAirQuality = useCallback(async (target: LocationOption) => {
+  const activeRequestRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    activeRequestRef.current?.abort();
+    const controller = new AbortController();
+    activeRequestRef.current = controller;
+    const cached = loadCachedSnapshot(location);
+
+    fetchLiveSnapshot(location, controller.signal)
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setSnapshot(data);
+        saveCachedSnapshot(data);
+        setIsUsingCachedSnapshot(false);
+        setAqiError(null);
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
+        if (cached) {
+          setSnapshot(cached);
+          setIsUsingCachedSnapshot(true);
+        } else {
+          setAqiError(
+            err instanceof Error
+              ? err.message
+              : 'Unable to fetch air quality data.'
+          );
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsLoadingAqi(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [location]);
+
+  useEffect(() => {
+    if (!isOnline || !isUsingCachedSnapshot) return;
+    activeRequestRef.current?.abort();
+    const controller = new AbortController();
+    activeRequestRef.current = controller;
+
+    fetchLiveSnapshot(location, controller.signal)
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setSnapshot(data);
+        saveCachedSnapshot(data);
+        setIsUsingCachedSnapshot(false);
+        setAqiError(null);
+      })
+      .catch(() => {
+        // Retain cached snapshot cleanly when reconnect probe fails
+      });
+
+    return () => controller.abort();
+  }, [isOnline, isUsingCachedSnapshot, location]);
+
+  const refreshAirQuality = useCallback(() => {
+    activeRequestRef.current?.abort();
+    const controller = new AbortController();
+    activeRequestRef.current = controller;
+    const cached = loadCachedSnapshot(location);
+
     setIsLoadingAqi(true);
     setAqiError(null);
 
-    const cached = loadCachedSnapshot(target);
-    if (cached) {
-      setSnapshot(cached);
-    }
-
-    try {
-      const params = new URLSearchParams({
-        lat: String(target.latitude),
-        lon: String(target.longitude),
-        name: target.name,
-        country: target.country,
+    fetchLiveSnapshot(location, controller.signal)
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setSnapshot(data);
+        saveCachedSnapshot(data);
+        setIsUsingCachedSnapshot(false);
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
+        if (cached) {
+          setSnapshot(cached);
+          setIsUsingCachedSnapshot(true);
+        } else {
+          setAqiError(
+            err instanceof Error
+              ? err.message
+              : 'Unable to fetch air quality data.'
+          );
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsLoadingAqi(false);
+        }
       });
-      if (target.admin1) params.set('admin1', target.admin1);
-      if (target.timezone) params.set('timezone', target.timezone);
-
-      const res = await fetch(`/api/air-quality?${params.toString()}`);
-      const data = (await res.json()) as AirQualitySnapshot & { error?: string };
-
-      if (!res.ok) {
-        throw new Error(
-          data.error || 'Failed to fetch live air quality readings.'
-        );
-      }
-
-      setSnapshot(data);
-      saveCachedSnapshot(data);
-      setIsUsingCachedSnapshot(false);
-    } catch (err) {
-      if (cached) {
-        setSnapshot(cached);
-        setIsUsingCachedSnapshot(true);
-      } else {
-        setAqiError(
-          err instanceof Error ? err.message : 'Unable to fetch air quality data.'
-        );
-      }
-    } finally {
-      setIsLoadingAqi(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadAirQuality(location);
-  }, [location, loadAirQuality]);
-
-  useEffect(() => {
-    if (isOnline && isUsingCachedSnapshot) {
-      void loadAirQuality(location);
-    }
-  }, [isOnline, isUsingCachedSnapshot, location, loadAirQuality]);
+  }, [location]);
 
   const handleProfileChange = useCallback((next: HouseholdProfile) => {
     setProfile(next);
@@ -114,6 +176,10 @@ export function useAirQualitySession(isOnline: boolean) {
   const handleSelectLocation = useCallback((nextLoc: LocationOption) => {
     setLocation(nextLoc);
     saveLastLocation(nextLoc);
+    const cachedSnap = loadCachedSnapshot(nextLoc);
+    if (cachedSnap) setSnapshot(cachedSnap);
+    setIsLoadingAqi(true);
+    setAqiError(null);
     setActionPlan(loadCachedActionPlan(nextLoc));
     setPlanError(null);
   }, []);
@@ -170,7 +236,7 @@ export function useAirQualitySession(isOnline: boolean) {
     actionPlan,
     isGeneratingPlan,
     planError,
-    refreshAirQuality: () => loadAirQuality(location),
+    refreshAirQuality,
     handleProfileChange,
     handleSelectLocation,
     handleGenerateActionPlan,

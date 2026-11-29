@@ -9,6 +9,8 @@ import { ErrorBoundary } from '../src/components/ErrorBoundary';
 import { HourlyForecastChart } from '../src/components/HourlyForecastChart';
 import { HouseholdProfilePanel } from '../src/components/HouseholdProfilePanel';
 import { ImpactSimulator } from '../src/components/ImpactSimulator';
+import { LocationToolbar } from '../src/components/LocationToolbar';
+import { PollutantTable } from '../src/components/PollutantTable';
 import { TopNav } from '../src/components/TopNav';
 import { fetchAirQualitySnapshot, searchCities } from '../src/server/airQualityApi';
 import { createApiApp, createRateLimiter } from '../src/server/app';
@@ -370,10 +372,11 @@ describe('Accessible Component Rendering & ErrorBoundary', () => {
 
   it('renders ErrorBoundary children normally and produces fallback state on error', () => {
     const html = renderToStaticMarkup(
-      React.createElement(ErrorBoundary, {
-        sectionName: 'Test Widget',
-        children: React.createElement('p', null, 'Telemetry online'),
-      })
+      React.createElement(
+        ErrorBoundary,
+        { sectionName: 'Test Widget' },
+        React.createElement('p', null, 'Telemetry online')
+      )
     );
     expect(html).toContain('Telemetry online');
 
@@ -384,5 +387,23 @@ describe('Accessible Component Rendering & ErrorBoundary', () => {
       hasError: true,
       errorMessage: 'Telemetry chart fault',
     });
+
+    const toolbarHtml = renderToStaticMarkup(
+      React.createElement(LocationToolbar, {
+        activeLocation: SAMPLE_SNAPSHOT.location,
+        onSelectLocation: () => {},
+        onRefresh: () => {},
+        isLoading: false,
+      })
+    );
+    expect(toolbarHtml).toContain('role="combobox"');
+    expect(toolbarHtml).toContain('Use My Location');
+    expect(toolbarHtml).toContain('aria-label="Quick city presets"');
+
+    const tableHtml = renderToStaticMarkup(
+      React.createElement(PollutantTable, { current: SAMPLE_SNAPSHOT.current })
+    );
+    expect(tableHtml).toContain('<caption class="sr-only">');
+    expect(tableHtml).toContain('scope="col"');
   });
 });

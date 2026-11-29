@@ -191,12 +191,13 @@ export const HouseholdProfilePanel: React.FC<HouseholdProfilePanelProps> = ({
             max={240}
             step={10}
             value={profile.outdoorMinutesPerDay}
+            aria-valuetext={`${profile.outdoorMinutesPerDay} minutes per day`}
             onChange={(e) =>
               updateField('outdoorMinutesPerDay', Number(e.target.value))
             }
             className="mt-3.5 h-2 w-full cursor-pointer accent-teal-700"
           />
-          <div className="mt-1 flex justify-between text-[11px] text-slate-500">
+          <div className="mt-1 flex justify-between text-[11px] text-slate-600">
             <span>10m</span>
             <span>Family of {profile.householdSize}</span>
             <span>4h</span>

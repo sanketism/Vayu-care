@@ -28,9 +28,9 @@ export const SevenDayTrendChart: React.FC<SevenDayTrendChartProps> = ({
   if (!dailyHistory || dailyHistory.length === 0) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <h3 className="font-display text-base font-semibold text-slate-900">
+        <h2 className="font-display text-base font-semibold text-slate-900">
           7-Day Historical Air Quality Trend
-        </h3>
+        </h2>
         <p className="mt-1 text-sm text-slate-600">
           Refresh with live connectivity to load the 7-day historical smog trend for {cityName}.
         </p>
@@ -47,9 +47,9 @@ export const SevenDayTrendChart: React.FC<SevenDayTrendChartProps> = ({
     <div className="rounded-xl border border-slate-200 bg-white p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="font-display text-base font-semibold text-slate-900">
+          <h2 className="font-display text-base font-semibold text-slate-900">
             7-Day Historical Air Quality &amp; Smog Pattern
-          </h3>
+          </h2>
           <p className="mt-0.5 text-xs text-slate-600">
             <span className="font-mono tabular-nums font-medium text-slate-900">
               {unhealthyDaysCount}/{dailyHistory.length}
@@ -181,14 +181,17 @@ export const SevenDayTrendChart: React.FC<SevenDayTrendChartProps> = ({
       ) : (
         <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200">
           <table className="w-full text-left text-xs">
+            <caption className="sr-only">
+              {`7-day historical air quality readings for ${cityName}`}
+            </caption>
             <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
               <tr>
-                <th className="px-4 py-2.5 font-medium">Date</th>
-                <th className="px-4 py-2.5 font-medium text-right">Avg US AQI</th>
-                <th className="px-4 py-2.5 font-medium text-right">Peak US AQI</th>
-                <th className="px-4 py-2.5 font-medium">Category</th>
-                <th className="px-4 py-2.5 font-medium text-right">Avg PM2.5 (µg/m³)</th>
-                <th className="px-4 py-2.5 font-medium text-right">Peak PM2.5 (µg/m³)</th>
+                <th scope="col" className="px-4 py-2.5 font-medium">Date</th>
+                <th scope="col" className="px-4 py-2.5 font-medium text-right">Avg US AQI</th>
+                <th scope="col" className="px-4 py-2.5 font-medium text-right">Peak US AQI</th>
+                <th scope="col" className="px-4 py-2.5 font-medium">Category</th>
+                <th scope="col" className="px-4 py-2.5 font-medium text-right">Avg PM2.5 (µg/m³)</th>
+                <th scope="col" className="px-4 py-2.5 font-medium text-right">Peak PM2.5 (µg/m³)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 font-mono tabular-nums text-slate-800">

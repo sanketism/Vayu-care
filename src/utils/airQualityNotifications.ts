@@ -167,11 +167,11 @@ export async function triggerServiceWorkerAqiNotification(
     }
   }
 
-  new Notification(payload.title, {
+  const directNotification = new Notification(payload.title, {
     body: payload.body,
     icon: '/pwa-192x192.png',
     tag: payload.tag,
   });
   if (!options.force) recordAlertSent(cityKey, nowMs);
-  return { sent: true };
+  return { sent: Boolean(directNotification) };
 }

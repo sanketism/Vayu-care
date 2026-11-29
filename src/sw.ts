@@ -120,6 +120,10 @@ registerRoute(
   })
 );
 
+type SwNotificationOptions = NotificationOptions & {
+  renotify?: boolean;
+};
+
 // Air Quality Alert Notifications via Service Worker Registration
 sw.addEventListener('message', (event: SwMessageEvent) => {
   if (event.data?.type !== 'VAYUCARE_AQI_ALERT' || !event.data.payload) {
@@ -127,15 +131,16 @@ sw.addEventListener('message', (event: SwMessageEvent) => {
   }
 
   const { title, body, tag, url } = event.data.payload;
+  const options: SwNotificationOptions = {
+    body: body || 'Local air quality has dropped below the healthy threshold.',
+    icon: '/pwa-192x192.png',
+    badge: '/pwa-192x192.png',
+    tag: tag || 'vayucare-aqi-alert',
+    renotify: true,
+    data: { url: url || '/' },
+  };
   event.waitUntil(
-    sw.registration.showNotification(title || 'VayuCare Air Quality Alert', {
-      body: body || 'Local air quality has dropped below the healthy threshold.',
-      icon: '/pwa-192x192.png',
-      badge: '/pwa-192x192.png',
-      tag: tag || 'vayucare-aqi-alert',
-      renotify: true,
-      data: { url: url || '/' },
-    } as NotificationOptions)
+    sw.registration.showNotification(title || 'VayuCare Air Quality Alert', options)
   );
 });
 
@@ -155,16 +160,16 @@ sw.addEventListener('push', (event: SwPushEvent) => {
     }
   }
 
-  event.waitUntil(
-    sw.registration.showNotification(title, {
-      body,
-      icon: '/pwa-192x192.png',
-      badge: '/pwa-192x192.png',
-      tag: 'vayucare-aqi-alert',
-      renotify: true,
-      data: { url },
-    } as NotificationOptions)
-  );
+  const options: SwNotificationOptions = {
+    body,
+    icon: '/pwa-192x192.png',
+    badge: '/pwa-192x192.png',
+    tag: 'vayucare-aqi-alert',
+    renotify: true,
+    data: { url },
+  };
+
+  event.waitUntil(sw.registration.showNotification(title, options));
 });
 
 sw.addEventListener('notificationclick', (event: SwNotificationEvent) => {

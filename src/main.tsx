@@ -9,4 +9,9 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
   });
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+const rootElement = document.getElementById('root');
+if (!rootElement) {
+  throw new Error('Root mount element #root was not found in index.html.');
+}
+
+createRoot(rootElement).render(<App />);

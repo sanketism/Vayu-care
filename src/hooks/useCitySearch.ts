@@ -7,7 +7,7 @@ import type { LocationOption } from '../types/airQuality';
  * and keyboard combobox navigation (`ArrowUp`, `ArrowDown`, `Enter`, `Escape`).
  */
 export function useCitySearch(onSelectLocation: (loc: LocationOption) => void) {
-  const [query, setQuery] = useState('');
+  const [query, setQueryState] = useState('');
   const [results, setResults] = useState<LocationOption[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -28,13 +28,19 @@ export function useCitySearch(onSelectLocation: (loc: LocationOption) => void) {
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, []);
 
-  useEffect(() => {
-    const trimmed = query.trim();
-    if (trimmed.length < 2) {
+  const setQuery = (nextQuery: string) => {
+    setQueryState(nextQuery);
+    if (nextQuery.trim().length < 2) {
       setResults([]);
       setSearchError(null);
       setIsOpen(false);
       setHighlightedIndex(-1);
+    }
+  };
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
       return;
     }
 
@@ -77,9 +83,6 @@ export function useCitySearch(onSelectLocation: (loc: LocationOption) => void) {
   const chooseLocation = (loc: LocationOption) => {
     onSelectLocation(loc);
     setQuery('');
-    setResults([]);
-    setIsOpen(false);
-    setHighlightedIndex(-1);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {

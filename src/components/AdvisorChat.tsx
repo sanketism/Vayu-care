@@ -72,7 +72,8 @@ export const AdvisorChat: React.FC<AdvisorChatProps> = ({
         error?: string;
       };
 
-      if (!response.ok || !data.reply) {
+      const replyText = data.reply;
+      if (!response.ok || !replyText) {
         throw new Error(data.error || 'Unable to reach AI advisor.');
       }
 
@@ -81,7 +82,7 @@ export const AdvisorChat: React.FC<AdvisorChatProps> = ({
         {
           id: `assistant-${Date.now()}`,
           role: 'assistant',
-          content: data.reply!,
+          content: replyText,
           timestamp: data.timestamp || new Date().toISOString(),
         },
       ]);
@@ -147,7 +148,7 @@ export const AdvisorChat: React.FC<AdvisorChatProps> = ({
                   : 'mr-auto max-w-3xl border border-slate-200 bg-white text-slate-800'
               }`}
             >
-              <div className="mb-1 text-[11px] font-medium text-slate-500">
+              <div className="mb-1 text-[11px] font-medium text-slate-600">
                 {msg.role === 'user' ? 'You' : 'VayuCare Advisor'}
               </div>
               <div className="whitespace-pre-line leading-relaxed">{msg.content}</div>
@@ -156,7 +157,7 @@ export const AdvisorChat: React.FC<AdvisorChatProps> = ({
         )}
 
         {isSending && (
-          <div className="mr-auto max-w-md rounded-lg border border-slate-200 bg-white p-3.5 text-xs text-slate-500">
+          <div className="mr-auto max-w-md rounded-lg border border-slate-200 bg-white p-3.5 text-xs text-slate-600">
             Analyzing live telemetry and preparing tailored guidance…
           </div>
         )}
@@ -183,7 +184,7 @@ export const AdvisorChat: React.FC<AdvisorChatProps> = ({
               ? `Ask about ${snapshot.location.name} air quality or indoor protection…`
               : 'Loading city telemetry…'
           }
-          className="min-h-[44px] flex-1 rounded-lg border border-slate-300 bg-white px-4 text-sm text-slate-900 placeholder:text-slate-500 focus:border-teal-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700/20"
+          className="min-h-[44px] flex-1 rounded-lg border border-slate-300 bg-white px-4 text-sm text-slate-900 placeholder:text-slate-600 focus:border-teal-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700/20"
         />
         <button
           type="submit"

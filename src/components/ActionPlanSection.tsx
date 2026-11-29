@@ -1,5 +1,5 @@
 import { Check, ClipboardCopy, Share2, Sparkles } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   buildCommunityBulletin,
   buildShareableRoutineText,
@@ -34,6 +34,20 @@ export const ActionPlanSection: React.FC<ActionPlanSectionProps> = ({
 }) => {
   const [copied, setCopied] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
+  const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const shareTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+      if (shareTimerRef.current) clearTimeout(shareTimerRef.current);
+    };
+  }, []);
+
+  const scheduleShareReset = () => {
+    if (shareTimerRef.current) clearTimeout(shareTimerRef.current);
+    shareTimerRef.current = setTimeout(() => setShareFeedback(null), 2500);
+  };
 
   const handleCopyBulletin = async () => {
     if (!snapshot) return;
@@ -41,7 +55,8 @@ export const ActionPlanSection: React.FC<ActionPlanSectionProps> = ({
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+      copiedTimerRef.current = setTimeout(() => setCopied(false), 2500);
     } catch {
       setCopied(false);
     }
@@ -60,7 +75,7 @@ export const ActionPlanSection: React.FC<ActionPlanSectionProps> = ({
           url: typeof window !== 'undefined' ? window.location.href : undefined,
         });
         setShareFeedback('Shared with family');
-        setTimeout(() => setShareFeedback(null), 2500);
+        scheduleShareReset();
         return;
       } catch (err) {
         if ((err as Error).name === 'AbortError') {
@@ -72,10 +87,10 @@ export const ActionPlanSection: React.FC<ActionPlanSectionProps> = ({
     try {
       await navigator.clipboard.writeText(shareText);
       setShareFeedback('Routine summary copied to share');
-      setTimeout(() => setShareFeedback(null), 2500);
+      scheduleShareReset();
     } catch {
       setShareFeedback('Sharing unavailable in this browser');
-      setTimeout(() => setShareFeedback(null), 2500);
+      scheduleShareReset();
     }
   };
 

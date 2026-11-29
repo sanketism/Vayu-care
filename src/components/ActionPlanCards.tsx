@@ -56,7 +56,7 @@ export const ActionPlanCards: React.FC<ActionPlanCardsProps> = ({ plan }) => {
                 <div className="font-mono text-xs font-semibold tabular-nums text-slate-900">
                   {step.timeWindow}
                 </div>
-                <div className="mt-0.5 text-xs text-slate-500">
+                <div className="mt-0.5 text-xs text-slate-600">
                   {PRIORITY_LABEL[step.priority]} · {step.activity}
                 </div>
               </div>
@@ -83,7 +83,7 @@ export const ActionPlanCards: React.FC<ActionPlanCardsProps> = ({ plan }) => {
               className="flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-4"
             >
               <div>
-                <div className="text-xs text-slate-500">
+                <div className="text-xs text-slate-600">
                   {COST_LABEL[hack.costTier]} ·{' '}
                   <span className="font-mono tabular-nums font-semibold text-teal-800">
                     -{hack.estimatedPm25DropPct}% indoor PM2.5
@@ -116,7 +116,7 @@ export const ActionPlanCards: React.FC<ActionPlanCardsProps> = ({ plan }) => {
               className="flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-4"
             >
               <div>
-                <div className="text-xs text-slate-500">
+                <div className="text-xs text-slate-600">
                   Replace: {alt.currentHabit}
                 </div>
                 <h4 className="mt-1.5 font-display text-sm font-semibold text-slate-900">

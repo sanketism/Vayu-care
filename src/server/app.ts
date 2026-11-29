@@ -19,8 +19,49 @@ interface RateLimitBucket {
 
 const MAX_RATE_LIMIT_BUCKETS = 1000;
 
+/** Extracts an HTTP status code from unknown thrown errors without unsafe casts. */
+function extractErrorStatus(error: unknown): number | undefined {
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'status' in error &&
+    typeof error.status === 'number'
+  ) {
+    return error.status;
+  }
+  return undefined;
+}
+
+/** Shared Express error responder for Gemini-backed AI routes. */
+function handleAiRouteError(
+  res: Response,
+  error: unknown,
+  fallbackMessage: string
+) {
+  if (error instanceof GeminiConfigError) {
+    return res.status(503).json({ error: error.message });
+  }
+  const status = extractErrorStatus(error);
+  if (status === 429) {
+    return res.status(429).json({
+      error: 'Gemini API rate limit reached. Please retry shortly.',
+    });
+  }
+  if (status === 400 || status === 403) {
+    return res.status(status).json({
+      error:
+        'Gemini API rejected the request. Verify your GEMINI_API_KEY in Settings > Secrets.',
+    });
+  }
+  const message = error instanceof Error ? error.message : fallbackMessage;
+  return res.status(502).json({ error: message });
+}
+
 /** Removes expired IP buckets to prevent unbounded memory growth under sustained traffic. */
-function pruneExpiredBuckets(buckets: Map<string, RateLimitBucket>, now: number): void {
+function pruneExpiredBuckets(
+  buckets: Map<string, RateLimitBucket>,
+  now: number
+): void {
   for (const [bucketKey, bucket] of buckets.entries()) {
     if (bucket.resetAt <= now) {
       buckets.delete(bucketKey);
@@ -55,7 +96,8 @@ export function createRateLimiter(maxRequests: number, windowMs: number) {
 
     if (existing.count >= maxRequests) {
       return res.status(429).json({
-        error: 'Rate limit exceeded. Please wait a moment before generating another AI advisory.',
+        error:
+          'Rate limit exceeded. Please wait a moment before generating another AI advisory.',
       });
     }
 
@@ -76,7 +118,10 @@ export function createApiApp() {
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('X-DNS-Prefetch-Control', 'off');
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
-    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
+    res.setHeader(
+      'Permissions-Policy',
+      'camera=(), microphone=(), geolocation=(self)'
+    );
     next();
   });
 
@@ -103,7 +148,9 @@ export function createApiApp() {
       return res.json({ results });
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : 'Unable to search cities right now.';
+        error instanceof Error
+          ? error.message
+          : 'Unable to search cities right now.';
       return res.status(502).json({ error: message });
     }
   });
@@ -157,23 +204,11 @@ export function createApiApp() {
       const plan = await generateTailoredActionPlan(parsed.data);
       return res.json(plan);
     } catch (error) {
-      if (error instanceof GeminiConfigError) {
-        return res.status(503).json({ error: error.message });
-      }
-      const status = (error as { status?: number })?.status;
-      if (status === 429) {
-        return res.status(429).json({
-          error: 'Gemini API rate limit reached. Please retry shortly.',
-        });
-      }
-      if (status === 400 || status === 403) {
-        return res.status(status).json({
-          error: 'Gemini API rejected the request. Verify your GEMINI_API_KEY in Settings > Secrets.',
-        });
-      }
-      const message =
-        error instanceof Error ? error.message : 'Failed to generate tailored action plan.';
-      return res.status(502).json({ error: message });
+      return handleAiRouteError(
+        res,
+        error,
+        'Failed to generate tailored action plan.'
+      );
     }
   });
 
@@ -181,7 +216,8 @@ export function createApiApp() {
     const parsed = AdvisorChatRequestSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({
-        error: parsed.error.issues[0]?.message ?? 'Invalid advisor question payload.',
+        error:
+          parsed.error.issues[0]?.message ?? 'Invalid advisor question payload.',
       });
     }
 
@@ -192,18 +228,11 @@ export function createApiApp() {
         timestamp: new Date().toISOString(),
       });
     } catch (error) {
-      if (error instanceof GeminiConfigError) {
-        return res.status(503).json({ error: error.message });
-      }
-      const status = (error as { status?: number })?.status;
-      if (status === 429) {
-        return res.status(429).json({
-          error: 'Gemini API rate limit reached. Please retry shortly.',
-        });
-      }
-      const message =
-        error instanceof Error ? error.message : 'Failed to get AI advisor response.';
-      return res.status(502).json({ error: message });
+      return handleAiRouteError(
+        res,
+        error,
+        'Failed to get AI advisor response.'
+      );
     }
   });
 

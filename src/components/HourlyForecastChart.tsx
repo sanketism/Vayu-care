@@ -12,6 +12,7 @@ export const HourlyForecastChart: React.FC<HourlyForecastChartProps> = ({
   cityName,
 }) => {
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
+  const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
   const [viewMode, setViewMode] = useState<'chart' | 'table'>('chart');
 
   const data = hourly.slice(0, 24);
@@ -46,9 +47,9 @@ export const HourlyForecastChart: React.FC<HourlyForecastChartProps> = ({
     <div className="rounded-xl border border-slate-200 bg-white p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="font-display text-base font-semibold text-slate-900">
+          <h2 className="font-display text-base font-semibold text-slate-900">
             24-Hour PM2.5 &amp; Smog Dispersion Trajectory
-          </h3>
+          </h2>
           <p className="text-xs text-slate-600">
             Select or hover any hour to inspect PM2.5 concentration, wind speed, and US AQI in {cityName}.
           </p>
@@ -138,7 +139,7 @@ export const HourlyForecastChart: React.FC<HourlyForecastChartProps> = ({
                       x={padLeft - 8}
                       y={y + 4}
                       textAnchor="end"
-                      className="fill-slate-500 text-[10px] font-mono"
+                      className="fill-slate-600 text-[10px] font-mono"
                     >
                       {val}
                     </text>
@@ -171,6 +172,7 @@ export const HourlyForecastChart: React.FC<HourlyForecastChartProps> = ({
                 const y = padTop + plotH - h;
                 const cls = classifyUsAqi(point.usAqi);
                 const isSelected = idx === selectedIndex;
+                const isFocused = idx === focusedIndex;
 
                 return (
                   <g
@@ -181,7 +183,11 @@ export const HourlyForecastChart: React.FC<HourlyForecastChartProps> = ({
                     aria-label={`${formatHourLabel(point.time)}: US AQI ${point.usAqi} (${cls.label}), PM2.5 ${point.pm25.toFixed(1)} µg/m³`}
                     className="cursor-pointer focus:outline-none"
                     onMouseEnter={() => setSelectedIndex(idx)}
-                    onFocus={() => setSelectedIndex(idx)}
+                    onFocus={() => {
+                      setSelectedIndex(idx);
+                      setFocusedIndex(idx);
+                    }}
+                    onBlur={() => setFocusedIndex(null)}
                     onClick={() => setSelectedIndex(idx)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
@@ -210,16 +216,16 @@ export const HourlyForecastChart: React.FC<HourlyForecastChartProps> = ({
                       height={h}
                       rx={3}
                       fill={cls.accentHex}
-                      opacity={isSelected ? 1 : 0.72}
-                      stroke={isSelected ? '#0F172A' : 'none'}
-                      strokeWidth={isSelected ? 1.5 : 0}
+                      opacity={isSelected || isFocused ? 1 : 0.72}
+                      stroke={isFocused ? '#0F766E' : isSelected ? '#0F172A' : 'none'}
+                      strokeWidth={isFocused ? 2.5 : isSelected ? 1.5 : 0}
                     />
                     {idx % 4 === 0 && (
                       <text
                         x={x + barWidth / 2}
                         y={chartHeight - 10}
                         textAnchor="middle"
-                        className="fill-slate-500 text-[10px] font-mono"
+                        className="fill-slate-600 text-[10px] font-mono"
                       >
                         {formatHourLabel(point.time).replace(':00 ', '')}
                       </text>
@@ -233,14 +239,17 @@ export const HourlyForecastChart: React.FC<HourlyForecastChartProps> = ({
       ) : (
         <div className="mt-4 max-h-72 overflow-auto rounded-lg border border-slate-200">
           <table className="w-full text-left text-xs">
+            <caption className="sr-only">
+              {`24-hour hourly air quality and weather forecast for ${cityName}`}
+            </caption>
             <thead className="sticky top-0 bg-slate-50 text-slate-600 border-b border-slate-200">
               <tr>
-                <th className="px-3 py-2.5 font-medium">Hour</th>
-                <th className="px-3 py-2.5 font-medium text-right">US AQI</th>
-                <th className="px-3 py-2.5 font-medium">Status</th>
-                <th className="px-3 py-2.5 font-medium text-right">PM2.5 (µg/m³)</th>
-                <th className="px-3 py-2.5 font-medium text-right">Wind (km/h)</th>
-                <th className="px-3 py-2.5 font-medium text-right">Temp (°C)</th>
+                <th scope="col" className="px-3 py-2.5 font-medium">Hour</th>
+                <th scope="col" className="px-3 py-2.5 font-medium text-right">US AQI</th>
+                <th scope="col" className="px-3 py-2.5 font-medium">Status</th>
+                <th scope="col" className="px-3 py-2.5 font-medium text-right">PM2.5 (µg/m³)</th>
+                <th scope="col" className="px-3 py-2.5 font-medium text-right">Wind (km/h)</th>
+                <th scope="col" className="px-3 py-2.5 font-medium text-right">Temp (°C)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 font-mono tabular-nums text-slate-800">

@@ -115,13 +115,13 @@ export const AirAlertControl: React.FC<AirAlertControlProps> = ({
         ) : (
           <Bell
             aria-hidden="true"
-            className="mt-0.5 h-5 w-5 shrink-0 text-slate-500"
+            className="mt-0.5 h-5 w-5 shrink-0 text-slate-600"
           />
         )}
         <div>
-          <h3 className="font-display text-sm font-semibold text-slate-900">
+          <h2 className="font-display text-sm font-semibold text-slate-900">
             Service Worker Smog Alerts
-          </h3>
+          </h2>
           <p className="text-xs text-slate-600">
             {statusNote ??
               'Receive a browser notification whenever local air quality drops below your Healthy AQI threshold.'}

@@ -2,7 +2,7 @@ import React from 'react';
 
 interface ErrorBoundaryProps {
   sectionName?: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 interface ErrorBoundaryState {

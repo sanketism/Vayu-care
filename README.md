@@ -56,21 +56,24 @@ VayuCare is a full-stack, GenAI-powered web application that helps urban familie
 
 ---
 
-## 4. Security, Efficiency & Accessibility Highlights
+## 4. Security, Efficiency, Core Web Vitals & Accessibility Highlights
 
+- **Code Quality & Static Analysis:**
+  - Enforced via `npm run lint` (`tsc --noEmit && oxlint -c .oxlintrc.json`) with strict `typescript`, `react`, `jsx-a11y`, and `unicorn` rules (`no-explicit-any`, `no-non-null-assertion`, `rules-of-hooks`, exhaustive cleanup, and immutable sorting).
 - **Security:**
   - `GEMINI_API_KEY` stays strictly server-side (`process.env.GEMINI_API_KEY`), never exposed to client bundles.
   - All API payloads and query parameters are validated with `zod` (`src/server/validation.ts`), preventing malformed coordinates, oversized payloads (`100kb` JSON limit), and injection vectors.
   - Outbound API requests use fixed HTTPS Open-Meteo hostnames with `AbortSignal.timeout` (SSRF-safe).
   - Security headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy`, `x-powered-by` disabled) and per-IP sliding-window rate limiting on `/api/ai/*`.
-- **Efficiency & Offline PWA Resilience:**
+- **Efficiency, Core Web Vitals & Offline PWA Resilience:**
+  - **LCP / INP / CLS Optimization:** Code-splits the heavy Recharts bundle (`SevenDayTrendChart`) via `React.lazy` + `<Suspense>` with a fixed-height (`h-[372px]`) skeleton fallback to preserve zero Cumulative Layout Shift (`CLS = 0`) and fast initial interactivity.
   - Server-side TTL caching (5 minutes for AQI telemetry, 15 minutes for geocoding) minimizes redundant upstream calls.
   - Debounced city search with `AbortController` cancellation on the client.
   - Installable **Progressive Web App** (`manifest.json` + Workbox service worker via `vite-plugin-pwa`) with `NetworkFirst` runtime caching on `/api/air-quality` and `/api/locations/search`, precached app shell assets, an in-app install button (`PWAInstallButton`), and `localStorage` fallback persistence so families in unstable-connection areas can still inspect saved telemetry, risk scores, action plans, and the Impact Simulator offline.
-- **Accessibility (WCAG AA):**
-  - Semantic landmarks (`<header>`, `<nav>`, `<main>`, `<footer>`), skip-to-content link, `aria-live="polite"` telemetry & AI status regions, keyboard-accessible combobox (`ArrowUp`/`ArrowDown`/`Enter`/`Escape`), and a **Chart / Accessible Data Table** toggle for the 24-hour forecast.
-  - Never signals air quality severity by hue alone—always pairs color with explicit text labels and icons.
-  - Respects `prefers-reduced-motion` and enforces tabular numerals (`tabular-nums`).
+- **Accessibility (WCAG 2.1 AA — 100% Target):**
+  - Sequential heading hierarchy (`<h1>` → `<h2>` without skipped levels), semantic landmarks (`<header>`, `<nav>`, `<main>`, `<footer>`), skip-to-content link, and `aria-live="polite"` telemetry & AI status regions.
+  - High-contrast foreground tokens (`slate-600`/`slate-700`/`slate-900` providing >= 7.2:1 contrast on light surfaces), accessible `<label htmlFor>` associations, `<caption className="sr-only">` and `scope="col"` on all data tables, modal focus management, keyboard-navigable SVG forecast bars, and an ARIA-compliant city autocomplete listbox.
+  - Never signals air quality severity by hue alone—always pairs color with explicit text labels and icons, respects `prefers-reduced-motion`, and enforces tabular numerals (`tabular-nums`).
 
 ---
 
