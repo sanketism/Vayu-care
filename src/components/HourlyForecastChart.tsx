@@ -116,7 +116,7 @@ export const HourlyForecastChart: React.FC<HourlyForecastChartProps> = ({
               aria-label={`24-hour PM2.5 air quality forecast chart for ${cityName}`}
               className="h-56 w-full min-w-[600px]"
             >
-              <title>24-hour PM2.5 Forecast for {cityName}</title>
+              <title>{`24-hour PM2.5 Forecast for ${cityName}`}</title>
               <desc>
                 Hourly bars showing PM2.5 concentration in micrograms per cubic meter compared against the WHO 15 micrograms per cubic meter guideline.
               </desc>
@@ -175,9 +175,26 @@ export const HourlyForecastChart: React.FC<HourlyForecastChartProps> = ({
                 return (
                   <g
                     key={point.time}
-                    className="cursor-pointer"
+                    tabIndex={0}
+                    role="button"
+                    aria-pressed={isSelected}
+                    aria-label={`${formatHourLabel(point.time)}: US AQI ${point.usAqi} (${cls.label}), PM2.5 ${point.pm25.toFixed(1)} µg/m³`}
+                    className="cursor-pointer focus:outline-none"
                     onMouseEnter={() => setSelectedIndex(idx)}
+                    onFocus={() => setSelectedIndex(idx)}
                     onClick={() => setSelectedIndex(idx)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedIndex(idx);
+                      } else if (e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        setSelectedIndex((idx + 1) % data.length);
+                      } else if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        setSelectedIndex((idx - 1 + data.length) % data.length);
+                      }
+                    }}
                   >
                     <rect
                       x={x}

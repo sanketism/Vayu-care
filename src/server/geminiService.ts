@@ -1,6 +1,10 @@
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import type { TailoredActionPlan } from '../types/airQuality';
-import type { ActionPlanRequest, AdvisorChatRequest } from './validation';
+import {
+  type ActionPlanRequest,
+  type AdvisorChatRequest,
+  TailoredActionPlanOutputSchema,
+} from './validation';
 
 const MODEL_NAME = 'gemini-4-hydrogen';
 
@@ -84,6 +88,10 @@ function describeProfile(profile: ActionPlanRequest['profile']): string {
   ].join('\n');
 }
 
+/**
+ * Generates a structured, household-specific smog action plan via server-side Gemini.
+ * Validates the model JSON output against `TailoredActionPlanOutputSchema`.
+ */
 export async function generateTailoredActionPlan(
   input: ActionPlanRequest
 ): Promise<TailoredActionPlan> {
@@ -219,13 +227,23 @@ Keep every field concise, practical, and grounded in environmental health scienc
     throw new Error('Gemini returned an empty action plan response.');
   }
 
-  const parsed = JSON.parse(rawText) as Omit<TailoredActionPlan, 'generatedAt'>;
+  let rawJson: unknown;
+  try {
+    rawJson = JSON.parse(rawText);
+  } catch {
+    throw new Error('Gemini returned malformed JSON for the action plan.');
+  }
+
+  const parsed = TailoredActionPlanOutputSchema.parse(rawJson);
   return {
     ...parsed,
     generatedAt: new Date().toISOString(),
   };
 }
 
+/**
+ * Answers a contextual air quality question grounded in live telemetry and household profile.
+ */
 export async function answerAirQualityQuestion(
   input: AdvisorChatRequest
 ): Promise<string> {

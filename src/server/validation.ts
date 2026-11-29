@@ -86,5 +86,40 @@ export const AdvisorChatRequestSchema = z.object({
   history: z.array(ChatHistoryItemSchema).max(10).default([]),
 });
 
+export const RoutineStepOutputSchema = z.object({
+  timeWindow: z.string().trim().min(1),
+  activity: z.string().trim().min(1),
+  recommendation: z.string().trim().min(1),
+  directImpact: z.string().trim().min(1),
+  priority: z.enum(['essential', 'recommended', 'optional']),
+});
+
+export const IndoorHackOutputSchema = z.object({
+  title: z.string().trim().min(1),
+  howTo: z.string().trim().min(1),
+  costTier: z.enum(['free', 'low_cost', 'equipment']),
+  estimatedPm25DropPct: z.number().min(0).max(100),
+  directImpact: z.string().trim().min(1),
+});
+
+export const SustainableAlternativeOutputSchema = z.object({
+  currentHabit: z.string().trim().min(1),
+  lowEmissionSwap: z.string().trim().min(1),
+  directImpact: z.string().trim().min(1),
+  communityBenefit: z.string().trim().min(1),
+});
+
+export const TailoredActionPlanOutputSchema = z.object({
+  headline: z.string().trim().min(1),
+  riskSummary: z.string().trim().min(1),
+  maskGuidance: z.string().trim().min(1),
+  ventilationDirective: z.string().trim().min(1),
+  dailyRoutine: z.array(RoutineStepOutputSchema),
+  indoorHacks: z.array(IndoorHackOutputSchema),
+  sustainableAlternatives: z.array(SustainableAlternativeOutputSchema),
+  impactExplanation: z.string().trim().min(1),
+});
+
 export type ActionPlanRequest = z.infer<typeof ActionPlanRequestSchema>;
 export type AdvisorChatRequest = z.infer<typeof AdvisorChatRequestSchema>;
+export type TailoredActionPlanOutput = z.infer<typeof TailoredActionPlanOutputSchema>;

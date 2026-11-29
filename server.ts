@@ -1,14 +1,14 @@
 import 'dotenv/config';
 import express from 'express';
-import fs from 'fs';
+import fs from 'node:fs';
 import http from 'node:http';
-import path from 'path';
-import { createServer as createViteServer } from 'vite';
+import path from 'node:path';
 import { createApiApp } from './src/server/app';
+import { mountViteDevMiddleware } from './src/server/viteDevSetup';
 
 const PORT = Number(process.env.PORT) || 3000;
 
-async function startServer() {
+async function startServer(): Promise<void> {
   const app = createApiApp();
   const httpServer = http.createServer(app);
 
@@ -20,39 +20,12 @@ async function startServer() {
       if (fs.existsSync(indexFile)) {
         return res.sendFile(indexFile);
       }
-      return res.status(404).send('Build output not found. Run npm run build first.');
+      return res
+        .status(404)
+        .send('Build output not found. Run npm run build first.');
     });
   } else {
-    const enableHmr = process.env.ENABLE_HMR === 'true';
-    if (!enableHmr) {
-      process.env.DISABLE_HMR = 'true';
-    }
-    const vite = await createViteServer({
-      server: {
-        middlewareMode: true,
-        hmr: enableHmr,
-        ws: enableHmr ? { server: httpServer } : false,
-      },
-      appType: 'spa',
-    });
-
-    if (!enableHmr) {
-      app.get('/@vite/client', async (_req, res, next) => {
-        try {
-          const result = await vite.transformRequest('/@vite/client');
-          if (!result) return next();
-          const code = result.code.replace(
-            /let wsTransport = createWebSocketModuleRunnerTransport\(\{[\s\S]*?\}\);/,
-            'const wsTransport = { async connect() {}, async disconnect() {}, send() {} };'
-          );
-          res.type('application/javascript').send(code);
-        } catch (err) {
-          next(err);
-        }
-      });
-    }
-
-    app.use(vite.middlewares);
+    await mountViteDevMiddleware(app, httpServer);
   }
 
   httpServer.listen(PORT, '0.0.0.0', () => {

@@ -17,12 +17,35 @@ interface RateLimitBucket {
   resetAt: number;
 }
 
+const MAX_RATE_LIMIT_BUCKETS = 1000;
+
+/** Removes expired IP buckets to prevent unbounded memory growth under sustained traffic. */
+function pruneExpiredBuckets(buckets: Map<string, RateLimitBucket>, now: number): void {
+  for (const [bucketKey, bucket] of buckets.entries()) {
+    if (bucket.resetAt <= now) {
+      buckets.delete(bucketKey);
+    }
+  }
+}
+
+/**
+ * Creates a sliding-window in-memory rate limiter middleware keyed by client IP.
+ */
 export function createRateLimiter(maxRequests: number, windowMs: number) {
   const buckets = new Map<string, RateLimitBucket>();
 
   return (req: Request, res: Response, next: NextFunction) => {
     const key = req.ip || 'local';
     const now = Date.now();
+
+    if (buckets.size >= MAX_RATE_LIMIT_BUCKETS) {
+      pruneExpiredBuckets(buckets, now);
+      if (buckets.size >= MAX_RATE_LIMIT_BUCKETS) {
+        const oldestKey = buckets.keys().next().value;
+        if (oldestKey) buckets.delete(oldestKey);
+      }
+    }
+
     const existing = buckets.get(key);
 
     if (!existing || existing.resetAt <= now) {
@@ -41,6 +64,7 @@ export function createRateLimiter(maxRequests: number, windowMs: number) {
   };
 }
 
+/** Creates and configures the VayuCare Express API application with validation and security headers. */
 export function createApiApp() {
   const app = express();
 
@@ -50,6 +74,9 @@ export function createApiApp() {
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('X-DNS-Prefetch-Control', 'off');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
     next();
   });
 

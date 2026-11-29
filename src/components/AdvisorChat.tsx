@@ -1,5 +1,6 @@
 import { Send } from 'lucide-react';
 import React, { useState } from 'react';
+import { buildTelemetryPayload } from '../domain/airQuality';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import type {
   AdvisorChatMessage,
@@ -55,23 +56,7 @@ export const AdvisorChat: React.FC<AdvisorChatProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          location: {
-            name: snapshot.location.name,
-            country: snapshot.location.country,
-          },
-          telemetry: {
-            usAqi: snapshot.current.usAqi,
-            pm25: snapshot.current.pm25,
-            pm10: snapshot.current.pm10,
-            no2: snapshot.current.no2,
-            o3: snapshot.current.o3,
-            windSpeedKmh: snapshot.current.windSpeedKmh,
-            temperatureC: snapshot.current.temperatureC,
-            humidityPct: snapshot.current.humidityPct,
-            bestWindowLabel: `${snapshot.bestVentilationWindow.startHourLabel} - ${snapshot.bestVentilationWindow.endHourLabel}`,
-            peakWindowLabel: `${snapshot.peakSmogWindow.startHourLabel} - ${snapshot.peakSmogWindow.endHourLabel}`,
-            winterInversionRisk: snapshot.winterInversionRisk,
-          },
+          ...buildTelemetryPayload(snapshot),
           profile,
           question: trimmed,
           history: messages.slice(-8).map((m) => ({

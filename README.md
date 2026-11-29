@@ -37,18 +37,21 @@ VayuCare is a full-stack, GenAI-powered web application that helps urban familie
 ## 3. Architecture & Code Quality
 
 ```text
-├── server.ts                       # Express + Vite middleware / static server on port 3000
+├── server.ts                       # Express + Vite / static server entry point on port 3000
 ├── src/
 │   ├── types/airQuality.ts         # Shared TypeScript domain contracts
-│   ├── domain/airQuality.ts        # Pure deterministic AQI, risk, window, & impact calculations
+│   ├── domain/                     # Modular pure AQI, analytics, risk, impact & formatting logic
+│   ├── hooks/                      # Custom hooks (useAirQualitySession, useCitySearch, PWA & online)
 │   ├── server/
-│   │   ├── app.ts                  # Express routes, security headers, rate limiting
-│   │   ├── validation.ts           # Zod input schemas & sanitization
+│   │   ├── app.ts                  # Express routes, security headers, bounded rate limiter
+│   │   ├── validation.ts           # Zod request & Gemini output schemas
 │   │   ├── airQualityApi.ts        # Allowlisted Open-Meteo proxy with TTL caching
-│   │   └── geminiService.ts        # Server-side @google/genai structured & chat integration
-│   ├── components/                 # Accessible, modular React UI components
-│   └── App.tsx                     # Root client orchestration
-└── tests/                          # Vitest unit, validation, API, & accessibility tests
+│   │   ├── geminiService.ts        # Server-side @google/genai structured & chat integration
+│   │   └── viteDevSetup.ts         # Isolated Vite dev middleware setup
+│   ├── sw.ts                       # Workbox service worker & Notification API alerts
+│   ├── components/                 # Accessible, modular React UI components + ErrorBoundary
+│   └── App.tsx                     # Root client composition
+└── tests/                          # Vitest unit, validation, API, PWA, & accessibility tests
 ```
 
 ---

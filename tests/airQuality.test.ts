@@ -4,10 +4,12 @@ import {
   analyzeHourlyWindows,
   buildCommunityBulletin,
   buildShareableRoutineText,
+  buildTelemetryPayload,
   calculateChoiceImpact,
   calculateHouseholdRiskScore,
   classifyUsAqi,
   computeWhoRatio,
+  formatHourLabel,
 } from '../src/domain/airQuality';
 import type {
   AirQualitySnapshot,
@@ -215,5 +217,62 @@ describe('aggregateDailyHistory', () => {
     expect(daily[6].date).toBe('2026-11-25');
     expect(daily[6].maxAqi).toBe(145);
     expect(daily[6].minAqi).toBe(105);
+  });
+});
+
+describe('buildTelemetryPayload & formatHourLabel', () => {
+  it('constructs a consistent location + telemetry payload for AI endpoints', () => {
+    const payload = buildTelemetryPayload({
+      location: {
+        id: 'delhi',
+        name: 'New Delhi',
+        country: 'India',
+        latitude: 28.61,
+        longitude: 77.2,
+      },
+      current: {
+        observedAt: '2026-11-25T08:00',
+        usAqi: 245,
+        europeanAqi: 130,
+        pm25: 168.4,
+        pm10: 250,
+        no2: 62,
+        so2: 18,
+        o3: 24,
+        co: 1200,
+        uvIndex: 1.5,
+        dust: 30,
+        temperatureC: 14,
+        humidityPct: 72,
+        windSpeedKmh: 5.2,
+      },
+      hourly: [],
+      dailyHistory: [],
+      bestVentilationWindow: {
+        startHourLabel: '1:00 PM',
+        endHourLabel: '3:00 PM',
+        avgAqi: 165,
+        avgPm25: 84,
+      },
+      peakSmogWindow: {
+        startHourLabel: '8:00 PM',
+        endHourLabel: '10:00 PM',
+        avgAqi: 295,
+        avgPm25: 215,
+      },
+      winterInversionRisk: 'high',
+      fetchedAt: '2026-11-25T08:05:00.000Z',
+      source: 'Open-Meteo',
+    });
+
+    expect(payload.location).toEqual({ name: 'New Delhi', country: 'India' });
+    expect(payload.telemetry.bestWindowLabel).toBe('1:00 PM - 3:00 PM');
+    expect(payload.telemetry.peakWindowLabel).toBe('8:00 PM - 10:00 PM');
+    expect(payload.telemetry.winterInversionRisk).toBe('high');
+  });
+
+  it('gracefully falls back when formatting invalid date strings', () => {
+    expect(formatHourLabel('invalidT14:30')).toBe('14:30');
+    expect(formatHourLabel('raw-label')).toBe('raw-label');
   });
 });
